@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stillness — An Emotional Lens</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Typography: Cormorant Garamond (Title, Prompts, Layered Reveal) & Inter (Plain-Spoken Cards & UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEMES
+       Morning Stone (Light) & Evening Dusk (Dark)
+    ========================================================================= */
+    :root {
+      --bg-primary: #F6F4EF;
+      --bg-card: #FAF8F4;
+      --bg-card-elevated: #FFFFFF;
+      --bg-card-hover: #F0EDE5;
+      --text-primary: #2C2A27;
+      --text-secondary: #68645D;
+      --text-muted: #989389;
+      --accent-sage: #6E7B71;
+      --accent-sage-soft: rgba(110, 123, 113, 0.13);
+      --border-subtle: rgba(44, 42, 39, 0.09);
+      --border-hover: rgba(110, 123, 113, 0.42);
+      --shadow-soft: 0 10px 30px -14px rgba(44, 42, 39, 0.07);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #181715;
+      --bg-card: #22211E;
+      --bg-card-elevated: #272622;
+      --bg-card-hover: #2C2B27;
+      --text-primary: #EAE6DF;
+      --text-secondary: #A6A198;
+      --text-muted: #76726A;
+      --accent-sage: #8F9E92;
+      --accent-sage-soft: rgba(143, 158, 146, 0.15);
+      --border-subtle: rgba(234, 230, 223, 0.09);
+      --border-hover: rgba(143, 158, 146, 0.42);
+      --shadow-soft: 0 14px 36px -14px rgba(0, 0, 0, 0.5);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 650ms ease, color 650ms ease;
+      overflow-x: hidden;
+    }
+
+    .font-serif-lens {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* =========================================================================
+       UNHURRIED VIEW & CONTENT TRANSITIONS (650ms)
+       Inactive views use display: none (.hidden) so they never block input.
+    ========================================================================= */
+    .view-container {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 650ms ease, transform 650ms ease;
+    }
+
+    .view-container.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade-slot {
+      transition: opacity 650ms ease, transform 650ms ease;
+    }
+
+    .fade-slot.fading-out {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* =========================================================================
+       INTERACTIVE SURFACES
+    ========================================================================= */
+    .lens-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 350ms ease, border-color 350ms ease, transform 350ms ease, opacity 650ms ease;
+    }
+
+    .lens-card:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .lens-card:active {
+      transform: translateY(0px) scale(0.996);
+    }
+
+    .btn-primary-serene {
+      background-color: var(--accent-sage);
+      color: #F6F4EF;
+      transition: opacity 350ms ease, transform 350ms ease, background-color 350ms ease;
+    }
+
+    .btn-primary-serene:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-serene:active {
+      transform: translateY(0);
+    }
+
+    .btn-ghost-serene {
+      color: var(--text-secondary);
+      transition: color 350ms ease, background-color 350ms ease;
+    }
+
+    .btn-ghost-serene:hover {
+      color: var(--text-primary);
+      background-color: var(--accent-sage-soft);
+    }
+
+    .quiet-input {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: border-color 350ms ease, background-color 350ms ease;
+    }
+
+    .quiet-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .quiet-input:focus {
+      outline: none;
+      border-color: var(--accent-sage);
+      background-color: var(--bg-card-elevated);
+    }
+
+    /* =========================================================================
+       BREATHING LOADING PULSE & GUIDED EXHALE RING
+    ========================================================================= */
+    @keyframes gentleBreathe {
+      0%, 100% {
+        transform: scale(0.84);
+        opacity: 0.35;
+      }
+      50% {
+        transform: scale(1.24);
+        opacity: 0.85;
+      }
+    }
+
+    .breathing-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--accent-sage);
+      animation: gentleBreathe 3.2s ease-in-out infinite;
+    }
+
+    .exhale-ring {
+      width: 116px;
+      height: 116px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent-sage);
+      background: radial-gradient(circle, var(--accent-sage-soft) 0%, transparent 72%);
+      transform: scale(0.75);
+      opacity: 0.4;
+      transition: transform 4000ms ease-in-out, opacity 4000ms ease-in-out;
+    }
+
+    .exhale-ring.inhale {
+      transform: scale(1.48);
+      opacity: 0.95;
+      transition: transform 4000ms cubic-bezier(0.37, 0, 0.63, 1), opacity 4000ms ease-in-out;
+    }
+
+    .exhale-ring.hold {
+      transform: scale(1.48);
+      opacity: 0.95;
+      transition: transform 1000ms linear, opacity 1000ms linear;
+    }
+
+    .exhale-ring.exhale {
+      transform: scale(0.62);
+      opacity: 0;
+      transition: transform 5000ms cubic-bezier(0.37, 0, 0.63, 1), opacity 5000ms ease-in-out;
+    }
+
+    /* Smooth Accordion */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 550ms ease, opacity 550ms ease;
+      opacity: 0;
+    }
+
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#6E7B71]/20">
+
+  <!-- Main Centered Stage -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-6 py-10 sm:py-14 flex flex-col justify-center relative">
+
+    <!-- =====================================================================
+         VIEW 1: HOME SCREEN
+    ====================================================================== -->
+    <section id="view-home" class="view-container active flex flex-col items-center text-center space-y-11">
+      <div class="space-y-4">
+        <div class="w-2 h-2 rounded-full mx-auto opacity-60" style="background-color: var(--accent-sage);"></div>
+        <h1 class="font-serif-lens text-5xl sm:text-6xl font-light tracking-wide">
+          Stillness
+        </h1>
+        <p class="text-sm sm:text-base font-light tracking-wide max-w-xs mx-auto leading-relaxed" style="color: var(--text-secondary);">
+          A quiet space to listen beneath the surface.
+        </p>
+      </div>
+
+      <div class="w-full max-w-sm space-y-5">
+        <!-- Optional Single-Line Prompt -->
+        <div class="space-y-2 text-left">
+          <label for="quick-start-input" class="block text-xs font-light text-center opacity-70" style="color: var(--text-secondary);">
+            What’s sitting with you right now? (optional)
+          </label>
+          <input
+            id="quick-start-input"
+            type="text"
+            maxlength="160"
+            autocomplete="off"
+            placeholder="e.g., Maya got the internship I wanted, and I'm happy for her, mostly"
+            class="quiet-input w-full py-3.5 px-4 rounded-2xl text-sm font-light text-center"
+          />
+        </div>
+
+        <!-- Primary Action -->
+        <button
+          id="btn-begin"
+          type="button"
+          class="btn-primary-serene w-full py-4 px-8 rounded-full text-sm sm:text-base font-normal tracking-wide shadow-sm cursor-pointer"
+        >
+          Begin
+        </button>
+
+        <!-- Quiet Navigation -->
+        <nav class="flex items-center justify-center gap-7 pt-3 text-sm font-light">
+          <button
+            id="btn-open-log"
+            type="button"
+            class="btn-ghost-serene px-3 py-2 rounded-full cursor-pointer"
+          >
+            Past Inquiries <span id="log-count-badge" class="opacity-60 text-xs ml-0.5"></span>
+          </button>
+          <span class="opacity-25">·</span>
+          <button
+            id="btn-open-settings"
+            type="button"
+            class="btn-ghost-serene px-3 py-2 rounded-full cursor-pointer"
+          >
+            Settings
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: THERAPIST-STYLE "SONAR" INQUIRY (STRICTLY 3 OPTIONS)
+    ====================================================================== -->
+    <section id="view-inquiry" class="view-container hidden w-full flex flex-col items-center justify-center min-h-[68vh] space-y-8">
+      <!-- Top Bar: Quiet Leave & Subtle Axis Dots -->
+      <div class="w-full flex items-center justify-between">
+        <button
+          id="btn-inquiry-exit"
+          type="button"
+          class="btn-ghost-serene px-3 py-1.5 -ml-3 rounded-full text-xs font-light opacity-65 hover:opacity-100 cursor-pointer"
+        >
+          ← Leave
+        </button>
+        <div id="axis-dots" class="flex items-center gap-2" aria-label="Inquiry progress"></div>
+        <div class="w-14"></div>
+      </div>
+
+      <!-- Quiet Caption if User Entered a Prompt -->
+      <p
+        id="inquiry-prompt-caption"
+        class="hidden text-xs font-light italic text-center max-w-sm truncate px-4"
+        style="color: var(--text-muted);"
+      ></p>
+
+      <!-- Subtle Loading Pulse -->
+      <div id="inquiry-loading" class="hidden flex-col items-center justify-center py-24 space-y-5">
+        <div class="breathing-dot"></div>
+        <p id="inquiry-loading-text" class="text-xs font-light tracking-widest uppercase opacity-50">
+          Listening...
+        </p>
+      </div>
+
+      <!-- The 3-Option Lens Stage -->
+      <div id="inquiry-stage" class="fade-slot w-full space-y-4">
+        <p class="text-center font-serif-lens text-xl sm:text-2xl italic font-light opacity-80 pb-2">
+          Which feels closer right now?
+        </p>
+
+        <!-- Option A -->
+        <button
+          id="btn-option-a"
+          type="button"
+          class="lens-card w-full p-6 sm:p-7 rounded-3xl text-left cursor-pointer group"
+        >
+          <span class="block text-[11px] uppercase tracking-widest mb-2 opacity-40 group-hover:opacity-75 transition-opacity">A</span>
+          <p id="text-option-a" class="text-base sm:text-lg leading-relaxed font-normal"></p>
+        </button>
+
+        <!-- Option B -->
+        <button
+          id="btn-option-b"
+          type="button"
+          class="lens-card w-full p-6 sm:p-7 rounded-3xl text-left cursor-pointer group"
+        >
+          <span class="block text-[11px] uppercase tracking-widest mb-2 opacity-40 group-hover:opacity-75 transition-opacity">B</span>
+          <p id="text-option-b" class="text-base sm:text-lg leading-relaxed font-normal"></p>
+        </button>
+
+        <!-- Option: Same -->
+        <div class="pt-3 flex justify-center">
+          <button
+            id="btn-option-same"
+            type="button"
+            class="btn-ghost-serene px-9 py-3 rounded-full text-sm font-light tracking-wide cursor-pointer"
+          >
+            Same
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: ARRIVAL & LAYERED SYNTHESIS + GUIDED BREATH EXIT
+    ====================================================================== -->
+    <section id="view-arrival" class="view-container hidden w-full space-y-8 py-4">
+      <!-- Arrival Content (slowly dissolves during the 5s exhale) -->
+      <div id="arrival-content" class="space-y-7 transition-opacity duration-[5000ms] ease-in-out">
+        <div class="text-center space-y-4 pt-3">
+          <p class="text-xs font-light tracking-widest uppercase opacity-50">What’s beneath the surface</p>
+          <h2 id="arrival-emotion" class="font-serif-lens text-4xl sm:text-5xl font-light tracking-wide leading-tight"></h2>
+          <p id="arrival-recognition" class="text-sm sm:text-base font-light leading-relaxed max-w-md mx-auto pt-1" style="color: var(--text-secondary);"></p>
+        </div>
+
+        <!-- Expandable: Sit deeper with this -->
+        <div class="lens-card rounded-3xl overflow-hidden">
+          <button
+            id="btn-toggle-reflection"
+            type="button"
+            class="w-full px-6 py-5 flex items-center justify-between text-left cursor-pointer"
+          >
+            <span class="text-sm font-normal tracking-wide">Sit deeper with this</span>
+            <span id="icon-reflection" class="text-lg font-light opacity-50 transition-transform duration-500">+</span>
+          </button>
+          <div id="panel-reflection" class="accordion-content">
+            <div class="accordion-inner">
+              <div class="px-6 pb-6 pt-1 border-t space-y-4" style="border-color: var(--border-subtle);">
+                <p id="arrival-reflection" class="text-sm sm:text-base leading-relaxed font-light pt-4" style="color: var(--text-primary);"></p>
+                <div id="arrival-tensions-wrap" class="hidden pt-2">
+                  <p class="text-[11px] uppercase tracking-widest opacity-50 mb-2">Tensions noticed</p>
+                  <div id="arrival-tensions" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conditional Expandable: Words to share -->
+        <div id="sharing-script-card" class="lens-card rounded-3xl overflow-hidden">
+          <button
+            id="btn-toggle-script"
+            type="button"
+            class="w-full px-6 py-5 flex items-center justify-between text-left cursor-pointer"
+          >
+            <span id="script-card-label" class="text-sm font-normal tracking-wide">Words to share</span>
+            <span id="icon-script" class="text-lg font-light opacity-50 transition-transform duration-500">+</span>
+          </button>
+          <div id="panel-script" class="accordion-content">
+            <div class="accordion-inner">
+              <div class="px-6 pb-6 pt-1 border-t space-y-4" style="border-color: var(--border-subtle);">
+                <p id="arrival-script" class="font-serif-lens text-lg sm:text-xl italic leading-relaxed pt-4" style="color: var(--text-primary);"></p>
+                <div class="flex justify-end">
+                  <button
+                    id="btn-copy-script"
+                    type="button"
+                    class="btn-ghost-serene px-4 py-1.5 rounded-full text-xs font-light tracking-wide cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Closing Action -->
+      <div id="arrival-actions" class="pt-4 flex flex-col items-center transition-opacity duration-700">
+        <button
+          id="btn-receive-release"
+          type="button"
+          class="btn-primary-serene w-full max-w-xs py-4 px-8 rounded-full text-sm sm:text-base font-normal tracking-wide cursor-pointer"
+        >
+          Thank you, I’m ready
+        </button>
+      </div>
+
+      <!-- Guided Single Breath Overlay (4s Inhale, 1s Hold, 5s Exhale) -->
+      <div id="exhale-guide" class="hidden flex-col items-center justify-center py-14 pb-24 min-h-[50vh] space-y-8 opacity-0 transition-opacity duration-700">
+        <div id="exhale-ring" class="exhale-ring"></div>
+        <p id="exhale-prompt" class="font-serif-lens text-2xl italic tracking-wide opacity-80">
+          Breathe in...
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 4: PAST INQUIRIES LOG
+    ====================================================================== -->
+    <section id="view-log" class="view-container hidden w-full space-y-8">
+      <header class="flex items-center justify-between">
+        <button
+          id="btn-log-back"
+          type="button"
+          class="btn-ghost-serene px-3 py-2 -ml-3 rounded-full text-sm font-light cursor-pointer"
+        >
+          ← Return
+        </button>
+        <h2 class="font-serif-lens text-2xl font-normal tracking-wide">Past Inquiries</h2>
+        <div class="w-16 flex justify-end">
+          <button
+            id="btn-clear-all-init"
+            type="button"
+            class="hidden text-xs font-light opacity-50 hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Clear all
+          </button>
+        </div>
+      </header>
+
+      <!-- Inline Clear-All Confirmation (No native confirm()) -->
+      <div id="clear-all-confirm" class="hidden lens-card p-4 rounded-2xl flex items-center justify-between gap-4">
+        <span class="text-xs font-light" style="color: var(--text-secondary);">Clear all saved inquiries?</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-cancel" type="button" class="btn-ghost-serene px-3 py-1.5 rounded-full text-xs font-light cursor-pointer">
+            Cancel
+          </button>
+          <button id="btn-clear-confirm" type="button" class="btn-primary-serene px-3.5 py-1.5 rounded-full text-xs font-normal cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div id="log-list" class="space-y-3.5"></div>
+
+      <div id="log-empty" class="hidden text-center py-16 space-y-3">
+        <p class="font-serif-lens text-2xl italic opacity-60">Nothing held here yet.</p>
+        <p class="text-xs font-light opacity-50">Completed inquiries will rest quietly in this space.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 5: SETTINGS
+    ====================================================================== -->
+    <section id="view-settings" class="view-container hidden w-full space-y-10">
+      <header class="flex items-center justify-between">
+        <button
+          id="btn-settings-back"
+          type="button"
+          class="btn-ghost-serene px-3 py-2 -ml-3 rounded-full text-sm font-light cursor-pointer"
+        >
+          ← Return
+        </button>
+        <h2 class="font-serif-lens text-2xl font-normal tracking-wide">Settings</h2>
+        <div class="w-16"></div>
+      </header>
+
+      <div class="space-y-8">
+        <!-- Inquiry Depth -->
+        <div class="space-y-3">
+          <div>
+            <h3 class="text-sm font-medium tracking-wide">Inquiry Depth</h3>
+            <p class="text-xs font-light mt-1" style="color: var(--text-secondary);">
+              How many lateral axes the lens sweeps before arriving.
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-depth="focused" class="setting-depth-btn lens-card py-3 px-2 rounded-2xl text-center cursor-pointer">
+              <div class="text-sm font-normal">Focused</div>
+              <div class="text-[11px] font-light mt-0.5 opacity-70">4 steps</div>
+            </button>
+            <button type="button" data-depth="standard" class="setting-depth-btn lens-card py-3 px-2 rounded-2xl text-center cursor-pointer">
+              <div class="text-sm font-normal">Standard</div>
+              <div class="text-[11px] font-light mt-0.5 opacity-70">6 steps</div>
+            </button>
+            <button type="button" data-depth="deep" class="setting-depth-btn lens-card py-3 px-2 rounded-2xl text-center cursor-pointer">
+              <div class="text-sm font-normal">Deep</div>
+              <div class="text-[11px] font-light mt-0.5 opacity-70">8 steps</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sharing Script Toggle -->
+        <div class="lens-card p-5 rounded-2xl flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h3 class="text-sm font-medium tracking-wide">Include Sharing Script</h3>
+            <p class="text-xs font-light leading-relaxed" style="color: var(--text-secondary);">
+              Offer natural spoken words at the end to help share or hold the feeling.
+            </p>
+          </div>
+          <button
+            id="toggle-sharing-script"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            class="w-12 h-7 rounded-full p-1 transition-colors duration-300 flex items-center cursor-pointer shrink-0"
+          >
+            <span id="toggle-sharing-knob" class="w-5 h-5 rounded-full bg-[#F6F4EF] shadow-sm transform transition-transform duration-300"></span>
+          </button>
+        </div>
+
+        <!-- Hesitation Sensing & Reading Pace -->
+        <div class="lens-card p-5 rounded-2xl space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="text-sm font-medium tracking-wide">Hesitation Sensing</h3>
+              <p class="text-xs font-light leading-relaxed" style="color: var(--text-secondary);">
+                Quietly notices when a choice takes longer, logging tension and widening instead of drilling down.
+              </p>
+            </div>
+            <button
+              id="toggle-hesitation"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              class="w-12 h-7 rounded-full p-1 transition-colors duration-300 flex items-center cursor-pointer shrink-0"
+            >
+              <span id="toggle-hesitation-knob" class="w-5 h-5 rounded-full bg-[#F6F4EF] shadow-sm transform transition-transform duration-300"></span>
+            </button>
+          </div>
+
+          <div id="reading-pace-container" class="pt-4 border-t space-y-3" style="border-color: var(--border-subtle);">
+            <div class="text-xs font-medium tracking-wide opacity-80">Reading Pace</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-pace="standard" class="setting-pace-btn lens-card py-2.5 px-3 rounded-xl text-center cursor-pointer">
+                <div class="text-xs font-normal">Standard</div>
+                <div class="text-[11px] font-light mt-0.5 opacity-65">~7.5s</div>
+              </button>
+              <button type="button" data-pace="unhurried" class="setting-pace-btn lens-card py-2.5 px-3 rounded-xl text-center cursor-pointer">
+                <div class="text-xs font-normal">Unhurried</div>
+                <div class="text-[11px] font-light mt-0.5 opacity-65">~11s</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-medium tracking-wide">Appearance</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-theme-choice="light" class="setting-theme-btn lens-card py-3.5 px-4 rounded-2xl text-left cursor-pointer flex items-center gap-3">
+              <span class="w-4 h-4 rounded-full border border-black/10 bg-[#F6F4EF] shrink-0"></span>
+              <span class="text-sm font-normal">Morning Stone</span>
+            </button>
+            <button type="button" data-theme-choice="dark" class="setting-theme-btn lens-card py-3.5 px-4 rounded-2xl text-left cursor-pointer flex items-center gap-3">
+              <span class="w-4 h-4 rounded-full border border-white/20 bg-[#181715] shrink-0"></span>
+              <span class="text-sm font-normal">Evening Dusk</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * STILLNESS — THERAPIST-STYLE "SONAR" EMOTIONAL LENS
+     * - Parks the user's stated surface emotion and probes underneath it
+     * - Breadth-first lateral sweeps across psychological axes + Shadow Check
+     * - Silent hesitation sensing & smart "Same" push-pull tension detection
+     * - Gemini API (7s AbortController timeout) + rich local fallback engine
+     * =========================================================================
+     */
+
+    // =========================================================================
+    // 1. STATE & SAFE LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SETTINGS: 'stillness_sonar_settings_v1',
+      LOGS: 'stillness_sonar_logs_v1'
+    };
+
+    const DEFAULT_SETTINGS = {
+      depth: 'standard', // 'focused' (4) | 'standard' (6) | 'deep' (8)
+      includeScript: true,
+      hesitationSensing: true,
+      readingPace: 'standard', // 'standard' (~7.5s) | 'unhurried' (~11s)
+      theme: 'light' // 'light' (Morning Stone) | 'dark' (Evening Dusk)
+    };
+
+    let settings = loadSettings();
+    let logs = loadLogs();
+    let session = null;
+    let isTransitioning = false;
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch {}
+    }
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOGS);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+      } catch {}
+    }
+
+    // =========================================================================
+    // 2. SURFACE-EMOTION PARSER (Parks what's already stated)
+    // =========================================================================
+    function analyzeSurfacePrompt(rawText) {
+      const text = (rawText || '').trim();
+      const lower = text.toLowerCase();
+
+      const profile = {
+        hasPrompt: Boolean(text),
+        raw: text,
+        valence: 'unknown', // 'positive' | 'negative' | 'mixed' | 'unknown'
+        relational: false,
+        conflict: false,
+        lossOrMissing: false,
+        comparisonOrEnvy: false,
+        workOrStress: false,
+        personName: null,
+        surfaceLabel: null
+      };
+
+      if (!text) return profile;
+
+      // Detect capitalized proper name (e.g., "Maya", "David") excluding common first words
+      const skipNames = new Set([
+        'I', 'My', 'Me', 'We', 'Our', 'The', 'A', 'An', 'Today', 'Yesterday', 'Tomorrow',
+        'Work', 'Home', 'Just', 'Feeling', 'Feel', 'After', 'Before', 'When', 'Why',
+        'Something', 'Everything', 'Nothing', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+        'Friday', 'Saturday', 'Sunday'
+      ]);
+      const nameMatches = text.match(/\b[A-Z][a-z]{2,15}\b/g) || [];
+      for (const candidate of nameMatches) {
+        if (!skipNames.has(candidate)) {
+          profile.personName = candidate;
+          profile.relational = true;
+          break;
+        }
+      }
+
+      // Context & Theme detection
+      if (/\b(fight|fought|argued|argument|conflict|mad at|angry at|upset with|tension with|ignored|ghosted|betrayed)\b/.test(lower)) {
+        profile.conflict = true;
+        profile.relational = true;
+      }
+      if (/\b(miss|missing|lost|gone|ended|breakup|broke up|goodbye|apart|distant|used to)\b/.test(lower)) {
+        profile.lossOrMissing = true;
+      }
+      if (/\b(internship|got the job|got the|i wanted|jealous|envy|envious|happy for|behind|compared|comparison)\b/.test(lower)) {
+        profile.comparisonOrEnvy = true;
+      }
+      if (/\b(partner|wife|husband|girlfriend|boyfriend|friend|mom|dad|mother|father|sister|brother|family|someone|them|her|him|relationship|boss|coworker)\b/.test(lower)) {
+        profile.relational = true;
+      }
+      if (/\b(work|job|promoted|promotion|career|deadline|meeting|exhausted|burnout|overwhelmed|project|boss|internship)\b/.test(lower)) {
+        profile.workOrStress = true;
+      }
+
+      // Valence & Mixed detection
+      const posRe = /\b(happy|joy|grateful|thankful|excited|proud|promoted|promotion|good|great|peace|calm|love|loved|relieved|hopeful|warm|inspired|content|glad|won|success)\b/;
+      const negRe = /\b(sad|angry|mad|anxious|worried|stressed|overwhelmed|tired|exhausted|hurt|lonely|frustrated|upset|scared|afraid|guilty|shame|heavy|bad|drained|stuck|annoyed|disappointed|fight|fought|argued|jealous|envy|envious)\b/;
+      const mixedRe = /\b(but|yet|weird|mixed|confused|bittersweet|unsure|complicated|both|numb|flat|torn|strange|off|mostly)\b/;
+
+      const hasPos = posRe.test(lower);
+      const hasNeg = negRe.test(lower);
+      const hasMixed = mixedRe.test(lower);
+
+      if ((hasPos && hasNeg) || (hasPos && hasMixed) || (profile.lossOrMissing && profile.conflict) || (hasPos && profile.comparisonOrEnvy)) {
+        profile.valence = 'mixed';
+      } else if (hasMixed && !hasNeg) {
+        profile.valence = 'mixed';
+      } else if (hasPos) {
+        profile.valence = 'positive';
+      } else if (hasNeg || profile.lossOrMissing) {
+        profile.valence = 'negative';
+      }
+
+      // Identify surface emotion to park
+      if (profile.lossOrMissing) profile.surfaceLabel = 'longing';
+      else if (profile.comparisonOrEnvy && hasPos) profile.surfaceLabel = 'support';
+      else if (/\b(promoted|promotion|proud|won|success)\b/.test(lower)) profile.surfaceLabel = 'pride';
+      else if (/\b(exhausted|tired|drained|burnout)\b/.test(lower)) profile.surfaceLabel = 'exhaustion';
+      else if (/\b(anxious|worried|nervous|scared)\b/.test(lower)) profile.surfaceLabel = 'anxiety';
+      else if (/\b(angry|mad|frustrated|annoyed)\b/.test(lower)) profile.surfaceLabel = 'frustration';
+      else if (/\b(grateful|thankful|happy|glad)\b/.test(lower)) profile.surfaceLabel = 'gratitude';
+      else if (/\b(sad|hurt|lonely)\b/.test(lower)) profile.surfaceLabel = 'sadness';
+
+      return profile;
+    }
+
+    // =========================================================================
+    // 3. LATERAL SWEEP AXES CONFIGURATION
+    // =========================================================================
+    const AXES = {
+      opening: {
+        id: 'opening',
+        name: 'Opening / Parked-Surface Undercurrent',
+        tensionTag: 'mixed valence'
+      },
+      direction: {
+        id: 'direction',
+        name: 'Direction of Weight (Self vs. Other)',
+        tensionTag: 'self vs. other responsibility'
+      },
+      impulse: {
+        id: 'impulse',
+        name: 'Impulse & Movement (Toward vs. Protect)',
+        tensionTag: 'reaching out vs. guarding yourself'
+      },
+      time_pull: {
+        id: 'time_pull',
+        name: 'Time Pull (Replay Past vs. Fear Future)',
+        tensionTag: 'past replay vs. future worry'
+      },
+      felt_sense: {
+        id: 'felt_sense',
+        name: 'Felt Sense & Body Cue',
+        tensionTag: 'mixed physical energy'
+      },
+      drill_down: {
+        id: 'drill_down',
+        name: 'Deeper Nuance Drill-Down',
+        tensionTag: 'layered emotional truth'
+      },
+      expression_need: {
+        id: 'expression_need',
+        name: 'Expression & Need Check',
+        tensionTag: 'wanting to be heard vs. needing space'
+      },
+      shadow_check: {
+        id: 'shadow_check',
+        name: 'Shadow Check (Unspoken Undercurrent)',
+        tensionTag: 'surface feeling vs. unspoken edge'
+      }
+    };
+
+    function getAxesForDepth(depth) {
+      if (depth === 'focused') {
+        return [AXES.opening, AXES.direction, AXES.impulse, AXES.shadow_check];
+      }
+      if (depth === 'deep') {
+        return [
+          AXES.opening,
+          AXES.direction,
+          AXES.impulse,
+          AXES.time_pull,
+          AXES.felt_sense,
+          AXES.drill_down,
+          AXES.expression_need,
+          AXES.shadow_check
+        ];
+      }
+      return [
+        AXES.opening,
+        AXES.direction,
+        AXES.impulse,
+        AXES.time_pull,
+        AXES.felt_sense,
+        AXES.shadow_check
+      ];
+    }
+
+    // =========================================================================
+    // 4. RICH LOCAL FALLBACK ENGINE (4–8 Word Plain-Spoken Phrases)
+    // =========================================================================
+    function getExploratoryLocalPair(sessionState) {
+      const axis = sessionState.axes[sessionState.axisIndex];
+      const p = sessionState.surfaceProfile;
+      const other = p.personName || 'them';
+
+      if (axis.id === 'direction') {
+        return {
+          optionA: `Part of it is about ${other}, part is me`,
+          optionB: 'It feels bigger than either of us'
+        };
+      }
+      if (axis.id === 'impulse') {
+        return {
+          optionA: 'I want closeness, just not right away',
+          optionB: 'I mostly want a little breathing room'
+        };
+      }
+      if (axis.id === 'time_pull') {
+        return {
+          optionA: 'It is mostly sitting right here today',
+          optionB: 'It echoes something older than today'
+        };
+      }
+      if (axis.id === 'felt_sense') {
+        return {
+          optionA: 'My body feels calm, my mind is noisy',
+          optionB: 'It feels subtle and hard to locate'
+        };
+      }
+      return {
+        optionA: 'Part of me feels okay, part feels uneasy',
+        optionB: 'I mostly feel quiet and a bit guarded'
+      };
+    }
+
+    function getLocalFallbackPair(sessionState) {
+      if (sessionState.pendingExploratory) {
+        return getExploratoryLocalPair(sessionState);
+      }
+
+      const axis = sessionState.axes[sessionState.axisIndex];
+      const same = sessionState.consecutiveSame;
+      const valence = sessionState.detectedValence;
+      const p = sessionState.surfaceProfile;
+      const other = p.personName || 'them';
+
+      // --- 1. OPENING / PARKED-SURFACE UNDERCURRENT ---
+      if (axis.id === 'opening') {
+        if (p.hasPrompt) {
+          if (p.conflict && p.lossOrMissing) {
+            if (same === 0) {
+              return {
+                optionA: `Underneath missing ${other}, I still feel hurt`,
+                optionB: `Underneath missing ${other}, I feel guilty`
+              };
+            }
+            if (same === 1) {
+              return {
+                optionA: 'A quiet resentment is still sitting there',
+                optionB: 'I mostly feel afraid of losing closeness'
+              };
+            }
+            return {
+              optionA: 'I feel hurt and afraid at once',
+              optionB: 'I mostly just feel drained and blank'
+            };
+          }
+
+          if (p.comparisonOrEnvy) {
+            if (same === 0) {
+              return {
+                optionA: `Underneath being happy for ${other}, I feel behind`,
+                optionB: `Underneath being happy for ${other}, I feel stung`
+              };
+            }
+            if (same === 1) {
+              return {
+                optionA: 'I am quietly doubting my own path',
+                optionB: 'I feel a quiet sting of envy'
+              };
+            }
+            return {
+              optionA: 'I feel genuinely happy and quietly envious',
+              optionB: 'I mostly feel tired of comparing myself'
+            };
+          }
+
+          if (p.valence === 'positive' || p.surfaceLabel === 'pride') {
+            if (same === 0) {
+              return {
+                optionA: 'Part of me feels uneasy about this',
+                optionB: 'It feels genuinely good, just unfamiliar'
+              };
+            }
+            if (same === 1) {
+              return {
+                optionA: 'I feel pressure about what comes next',
+                optionB: 'I am having trouble letting it sink in'
+              };
+            }
+            return {
+              optionA: 'I feel proud and weirdly anxious together',
+              optionB: 'I mostly feel quiet and a bit numb'
+            };
+          }
+
+          if (p.workOrStress) {
+            if (same === 0) {
+              return {
+                optionA: 'Beneath the fatigue, I feel unappreciated',
+                optionB: 'Beneath the fatigue, I feel stuck'
+              };
+            }
+            if (same === 1) {
+              return {
+                optionA: 'I am carrying quiet resentment about this',
+                optionB: 'I am worried I cannot keep up'
+              };
+            }
+            return {
+              optionA: 'I feel both resentful and worn thin',
+              optionB: 'I mostly feel disconnected and checked out'
+            };
+          }
+
+          // General prompt undercurrent
+          if (same === 0) {
+            return {
+              optionA: 'There is a softer, tender layer underneath',
+              optionB: 'There is a sharper, frustrated layer underneath'
+            };
+          }
+          if (same === 1) {
+            return {
+              optionA: 'It feels more like sadness or vulnerability',
+              optionB: 'It feels more like anger or impatience'
+            };
+          }
+          return {
+            optionA: 'Both tenderness and frustration are here together',
+            optionB: 'It feels foggy and hard to reach'
+          };
+        }
+
+        // Blank prompt: Balanced Valence-first split
+        if (same === 0) {
+          return {
+            optionA: 'Something feels good or pleasant',
+            optionB: 'Something feels hard or unpleasant'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'There is warmth, ease, or quiet joy',
+            optionB: 'There is weight, hurt, or tension'
+          };
+        }
+        return {
+          optionA: 'It feels both good and hard together',
+          optionB: 'It feels flat, numb, or blank'
+        };
+      }
+
+      // --- 2. DIRECTION OF WEIGHT (Self vs. Other) ---
+      if (axis.id === 'direction') {
+        if (p.relational) {
+          if (same === 0) {
+            return {
+              optionA: 'I wish I had handled my part differently',
+              optionB: `I wish ${other} had really heard me`
+            };
+          }
+          if (same === 1) {
+            return {
+              optionA: 'The weight is mostly aimed at myself',
+              optionB: `The weight is mostly aimed at ${other}`
+            };
+          }
+          return {
+            optionA: `I feel frustrated with myself and ${other}`,
+            optionB: 'It is just the situation, nobody’s fault'
+          };
+        }
+
+        if (same === 0) {
+          return {
+            optionA: 'This is mostly about myself right now',
+            optionB: 'This is mostly about someone else'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'My own expectations are driving this',
+            optionB: 'How someone treated me is driving this'
+          };
+        }
+        return {
+          optionA: 'It is about both me and someone else',
+          optionB: 'It is just the general weight today'
+        };
+      }
+
+      // --- 3. IMPULSE / MOVEMENT (Toward vs. Protect) ---
+      if (axis.id === 'impulse') {
+        if (p.relational) {
+          if (same === 0) {
+            return {
+              optionA: 'Part of me wants to reach out',
+              optionB: 'Part of me wants to pull back'
+            };
+          }
+          if (same === 1) {
+            return {
+              optionA: 'I want to close the distance now',
+              optionB: 'I want to guard myself and wait'
+            };
+          }
+          return {
+            optionA: 'I want to reach out and pull back',
+            optionB: 'I mostly want to shut it all off'
+          };
+        }
+
+        if (valence === 'positive') {
+          if (same === 0) {
+            return {
+              optionA: 'I want to open up and share this',
+              optionB: 'I want to keep this quiet and safe'
+            };
+          }
+          if (same === 1) {
+            return {
+              optionA: 'I feel drawn forward into what is next',
+              optionB: 'I want to pause and guard this moment'
+            };
+          }
+          return {
+            optionA: 'I want to celebrate and stay guarded',
+            optionB: 'I just want to sit still with it'
+          };
+        }
+
+        if (same === 0) {
+          return {
+            optionA: 'I want to step forward and fix it',
+            optionB: 'I want to step back and protect myself'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'There is an urge to act right now',
+            optionB: 'There is an urge to hide or withdraw'
+          };
+        }
+        return {
+          optionA: 'I feel pulled to act and withdraw',
+          optionB: 'I feel frozen in place right now'
+        };
+      }
+
+      // --- 4. TIME PULL (Past Replay vs. Future Anticipation) ---
+      if (axis.id === 'time_pull') {
+        if (same === 0) {
+          return {
+            optionA: 'I am stuck replaying what already happened',
+            optionB: 'I am worried about what this means next'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'My mind keeps circling a past moment',
+            optionB: 'My mind keeps bracing for what’s ahead'
+          };
+        }
+        return {
+          optionA: 'Past regrets and future worries are tangled',
+          optionB: 'It is purely about how right now feels'
+        };
+      }
+
+      // --- 5. FELT SENSE / BODY CUE (Valence-Aware) ---
+      if (axis.id === 'felt_sense') {
+        if (valence === 'positive') {
+          if (same === 0) {
+            return {
+              optionA: 'My chest feels warm, open, and steady',
+              optionB: 'My body feels light, buzzy, and restless'
+            };
+          }
+          if (same === 1) {
+            return {
+              optionA: 'My breath feels slow and unhurried',
+              optionB: 'There is a nervous spark underneath'
+            };
+          }
+          return {
+            optionA: 'I feel both warm and slightly on edge',
+            optionB: 'I mostly feel it in my thoughts'
+          };
+        }
+
+        if (same === 0) {
+          return {
+            optionA: 'My chest or jaw feels tight and braced',
+            optionB: 'My body feels heavy, hollow, or tired'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'There is restless tension under my skin',
+            optionB: 'My energy feels completely weighed down'
+          };
+        }
+        return {
+          optionA: 'I feel both tightly wound and exhausted',
+          optionB: 'My body feels muted or hard to read'
+        };
+      }
+
+      // --- 6. DEEP DRILL-DOWN ---
+      if (axis.id === 'drill_down') {
+        if (same === 0) {
+          return {
+            optionA: 'I feel unseen in what I am carrying',
+            optionB: 'I feel unsure of what I actually want'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'I wish someone understood without me explaining',
+            optionB: 'I am still sorting out my own truth'
+          };
+        }
+        return {
+          optionA: 'I feel both unseen and unsure myself',
+          optionB: 'It is simpler than I am making it'
+        };
+      }
+
+      // --- 7. EXPRESSION & NEED CHECK ---
+      if (axis.id === 'expression_need') {
+        if (same === 0) {
+          return {
+            optionA: 'Saying this out loud would bring relief',
+            optionB: 'Holding this privately feels safer right now'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'I want to be met and understood',
+            optionB: 'I just need quiet space to settle'
+          };
+        }
+        return {
+          optionA: 'I want to share, but feel hesitant',
+          optionB: 'Just naming it here is enough today'
+        };
+      }
+
+      // --- 8. SHADOW CHECK (Final Counter-Check) ---
+      if (valence === 'positive') {
+        if (same === 0) {
+          return {
+            optionA: 'Part of me is waiting for it to slip',
+            optionB: 'I am letting myself actually enjoy this'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'I feel a quiet guilt about feeling good',
+            optionB: 'This good feeling feels earned and real'
+          };
+        }
+        return {
+          optionA: 'I am enjoying it while guarding my heart',
+          optionB: 'It feels peaceful without any hidden catch'
+        };
+      }
+
+      if (p.relational) {
+        if (same === 0) {
+          return {
+            optionA: 'Underneath it, there is a quiet resentment',
+            optionB: 'It is mostly fear of losing the closeness'
+          };
+        }
+        if (same === 1) {
+          return {
+            optionA: 'Part of me is still angry, not just sad',
+            optionB: 'Part of me just misses feeling safe together'
+          };
+        }
+        return {
+          optionA: 'Quiet resentment and fear of loss coexist',
+          optionB: 'It is mostly tenderness, nothing sharp underneath'
+        };
+      }
+
+      if (same === 0) {
+        return {
+          optionA: 'Underneath it, I feel quietly let down',
+          optionB: 'Underneath it, I feel afraid of failing'
+        };
+      }
+      if (same === 1) {
+        return {
+          optionA: 'There is a quiet anger I have been hiding',
+          optionB: 'There is a quiet grief I have been avoiding'
+        };
+      }
+      return {
+        optionA: 'Both quiet anger and grief are sitting here',
+        optionB: 'Nothing hidden—just honest, simple tiredness'
+      };
+    }
+
+    function getLocalFallbackSynthesis(sessionState) {
+      const p = sessionState.surfaceProfile;
+      const other = p.personName || 'them';
+      const transcript = sessionState.history.map(h => (h.chosenText || '').toLowerCase()).join(' ');
+      const tensions = sessionState.detectedTensions;
+      const hasTension = tensions.length > 0;
+
+      const wantsPrivate =
+        transcript.includes('privately') ||
+        transcript.includes('quiet space') ||
+        transcript.includes('naming it here is enough');
+
+      let layeredEmotion = 'Quiet Clarity, still settling';
+      let coreRecognition =
+        'You paused long enough to listen past the first layer of what you were feeling.';
+      let reflection =
+        'Rather than forcing your experience into a single neat label, you let the fuller picture come into view. Take a slow breath and let all parts of this feeling sit here without needing to solve them right away.';
+
+      if (p.conflict && p.lossOrMissing) {
+        if (transcript.includes('resentment') || transcript.includes('pull back') || transcript.includes('heard me')) {
+          layeredEmotion = 'Longing, with a guarded edge';
+          coreRecognition = `You miss the closeness with ${other}, yet a quiet part of you still feels unheard and isn’t ready to lower its guard.`;
+          reflection = `On the surface, what hurts most is simply missing ${other}. Underneath that longing, though, there is still unspoken tenderness and self-protection from how the fight landed. Both of those truths can exist at once—wanting connection does not mean you have to rush past what still feels sore.`;
+        } else {
+          layeredEmotion = 'Longing, carrying quiet regret';
+          coreRecognition = `Beneath missing ${other}, you are holding a tender wish that things had unfolded differently between you.`;
+          reflection = `Missing ${other} is the clearest part of what you feel, but underneath it is a deeper ache around repairing the distance and fearing what it means for your closeness. Letting yourself see both the care and the worry makes it easier to move gently rather than reactively.`;
+        }
+      } else if (p.comparisonOrEnvy) {
+        if (transcript.includes('doubting') || transcript.includes('behind') || transcript.includes('myself')) {
+          layeredEmotion = 'Genuine warmth, with a quiet ache of comparison';
+          coreRecognition = `You truly care about ${other}, yet seeing this happen also stirred up a tender fear about your own path.`;
+          reflection = `Being happy for someone you care about does not erase the sting of wanting something for yourself. Underneath the support you genuinely feel for ${other}, there is a quiet self-doubt wondering where your own turn is. Letting both sit side by side without judging yourself takes the sharpness out of it.`;
+        } else {
+          layeredEmotion = 'Quiet envy, softened by real care';
+          coreRecognition = `Part of you is genuinely glad for ${other}, while another part feels a real, human sting of missing out.`;
+          reflection = `It is easy to feel guilty when envy shows up next to affection, as if one cancels the other out. Both are honest: you care about ${other}, and you also wanted that opportunity for yourself. Naming that tension plainly lets you stay kind to yourself and to them.`;
+        }
+      } else if (sessionState.detectedValence === 'positive') {
+        if (transcript.includes('slip') || transcript.includes('uneasy') || transcript.includes('pressure') || hasTension) {
+          layeredEmotion = 'Quiet pride, tinged with hesitation';
+          coreRecognition = 'Something genuinely good is here, yet a cautious part of you is still bracing before fully letting it in.';
+          reflection = 'It is completely human to feel a flicker of unease or pressure right alongside a good moment. You do not have to force yourself to feel purely celebratory—simply noticing that warmth and caution are sitting side by side lets you savor what is real.';
+        } else {
+          layeredEmotion = 'Grounded warmth, quietly settling';
+          coreRecognition = 'There is a genuine, steady ease here that deserves a moment to be fully felt.';
+          reflection = 'Beneath the noise of the day, something in you feels open, appreciative, and aligned. Giving yourself one unhurried breath to actually receive this feeling helps it stay with you.';
+        }
+      } else if (p.workOrStress || transcript.includes('resentment') || transcript.includes('unappreciated')) {
+        layeredEmotion = 'Exhaustion, carrying unspoken resentment';
+        coreRecognition = 'You are not just tired—a quieter part of you feels stretched thin and unseen in what you have been carrying.';
+        reflection = 'Fatigue is often the first thing we notice, because it is easiest to name. Listening underneath it, there is a clear signal that your energy has been pouring out faster than it has been met. Naming that friction honestly is a quiet act of self-respect.';
+      } else if (transcript.includes('pull back') || transcript.includes('guard')) {
+        layeredEmotion = 'Tenderness, wrapped in self-protection';
+        coreRecognition = 'Something matters deeply to you here, which is why part of you wants to stay carefully guarded.';
+        reflection = 'When we feel pulled to step back, it is rarely because we do not care—it is usually because something tender is trying to stay safe. Acknowledging both the care and the armor lets your shoulders drop just a little.';
+      } else {
+        layeredEmotion = hasTension ? 'Quiet ache, pulled two ways' : 'Heavy weariness, asking for space';
+        coreRecognition = hasTension
+          ? 'You are holding two honest impulses at once, and neither one cancels the other out.'
+          : 'Beneath the surface, a tired part of you is simply asking to be met without pressure.';
+        reflection =
+          'Complex moments rarely fit into a single word. By listening across what you want, where the weight sits, and how it feels in your body, you have given this feeling room to be understood rather than pushed away.';
+      }
+
+      if (hasTension) {
+        reflection += ` You also paused around ${tensions[0]}, which is often where the deepest truth lives—two real needs sharing the same space.`;
+      }
+
+      let sharingScript = '';
+      if (wantsPrivate) {
+        sharingScript = `"I notice I’m holding ${layeredEmotion.toLowerCase()} right now, and I’m going to give myself a little quiet space before deciding what to do next."`;
+      } else if (p.relational) {
+        sharingScript =
+          sessionState.detectedValence === 'positive'
+            ? `"I wanted to share this with you—I’m feeling ${layeredEmotion.toLowerCase()} right now, and it means a lot to name it out loud."`
+            : `"I’ve been sitting with how I feel, and I think it’s ${layeredEmotion.toLowerCase()}. I’m not looking to argue—I just want to be honest with you about where I’m at."`;
+      } else {
+        sharingScript = `"I don’t need you to fix anything—I just wanted to name where I’m at. I think I’m feeling ${layeredEmotion.toLowerCase()} right now."`;
+      }
+
+      return {
+        layeredEmotion,
+        coreRecognition,
+        reflection,
+        sharingScript,
+        wantsPrivate
+      };
+    }
+
+    // =========================================================================
+    // 5. GEMINI API INTEGRATION (7s AbortController Timeout + Fallback)
+    // =========================================================================
+    const GEMINI_API_KEY = ""; // Provided automatically at runtime when empty
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    async function callGeminiJSON(systemPrompt, userPrompt, responseSchema) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: responseSchema
+        }
+      };
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+        if (!response.ok) return null;
+
+        const result = await response.json();
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) return null;
+        return JSON.parse(text);
+      } catch {
+        clearTimeout(timeoutId);
+        return null;
+      }
+    }
+
+    async function generateNextPair(sessionState) {
+      const axis = sessionState.axes[sessionState.axisIndex];
+
+      // Blank prompt opening: instant, balanced Valence-first split
+      if (
+        axis.id === 'opening' &&
+        !sessionState.surfaceProfile.hasPrompt &&
+        sessionState.consecutiveSame === 0
+      ) {
+        return {
+          optionA: 'Something feels good or pleasant',
+          optionB: 'Something feels hard or unpleasant'
+        };
+      }
+
+      const sameRule =
+        sessionState.consecutiveSame === 1
+          ? 'The user tapped "Same" once on this axis. Widen the contrast with sharper, clearer plain-spoken descriptors on this same axis.'
+          : sessionState.consecutiveSame === 2
+          ? 'The user tapped "Same" TWICE on this axis (active push-pull tension). Option A MUST blend the two prior poles together (e.g., "I want to reach out and pull back at once"), and Option B MUST offer a distinct third alternative (e.g., "I mostly feel numb or shut down").'
+          : 'Present a clean, natural A/B pair for this axis.';
+
+      const hesitationRule = sessionState.pendingExploratory
+        ? 'HESITATION DETECTED on the previous step: Do NOT drill down narrowly. Pivot sideways into a broader, gentler exploratory angle.'
+        : 'Standard lateral sweep.';
+
+      const systemPrompt = `You are the calm, perceptive therapist-style "sonar" engine inside Stillness, an A/B/Same emotion app.
+STRICT RULES:
+1. Every Option A and Option B MUST be a short, plain-spoken everyday phrase of 4 to 8 words. ZERO flowery poetry, ZERO clinical jargon.
+2. PARK THE SURFACE EMOTION: If the user gave a prompt (e.g., "Maya got the internship I wanted, and I'm happy for her, mostly"), do NOT waste rounds confirming what they already stated. Probe *underneath* it across the current psychological axis.
+3. Respect positive, negative, and mixed emotions equally. Never force negative framing on a positive feeling.
+4. For the "Shadow Check" axis, gently test an unspoken, uncomfortable, or opposite undercurrent the user might be brushing past.
+5. ${sameRule}
+6. ${hesitationRule}`;
+
+      const historyText = sessionState.history.length
+        ? sessionState.history
+            .map((h, i) => {
+              const timing = h.responseTimeSec != null ? ` [${h.responseTimeSec.toFixed(1)}s, ${h.confidence}]` : '';
+              return `Step ${i + 1} (${h.axisName}): A="${h.optionA}" | B="${h.optionB}" -> Chose: ${h.choice}${timing}`;
+            })
+            .join('\n')
+        : 'None yet.';
+
+      const userPrompt = `User prompt: ${sessionState.surfaceProfile.raw || '(Blank — broad valence start)'}
+Detected valence so far: ${sessionState.detectedValence}
+Current axis (${sessionState.axisIndex + 1} of ${sessionState.axes.length}): ${axis.name}
+Consecutive "Same" taps on this axis: ${sessionState.consecutiveSame}
+Detected push-pull tensions so far: ${sessionState.detectedTensions.join(', ') || 'None yet'}
+Transcript:
+${historyText}
+
+Generate Option A and Option B.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          optionA: { type: 'STRING' },
+          optionB: { type: 'STRING' }
+        },
+        required: ['optionA', 'optionB']
+      };
+
+      const data = await callGeminiJSON(systemPrompt, userPrompt, schema);
+      if (data && data.optionA && data.optionB) {
+        return data;
+      }
+      return getLocalFallbackPair(sessionState);
+    }
+
+    async function synthesizeFinalResult(sessionState) {
+      const systemPrompt = `You are a calm, attentive therapist synthesizing a user's quiet A/B/Same emotional inquiry.
+Return JSON with:
+1. "layeredEmotion": A resonant, layered emotion name (e.g., "Longing, with a guarded edge", "Quiet pride, tinged with hesitation", "Exhaustion, carrying unspoken resentment")—do NOT flatten conflicting or layered feelings into a single generic word.
+2. "coreRecognition": A concise 1–2 sentence core recognition directly naming the surface and what lies underneath.
+3. "reflection": A deeply empathetic, grounded 3–5 sentence reflection weaving together the surface feeling, the uncovered undercurrent, any push-pull tensions (from hesitations or "Same" taps, without mentioning timers), and the felt sense. Validate without lecturing.
+4. "sharingScript": A natural, human 1–2 sentence spoken script in quotes—if relational, addressed to the other person; if internal/past, framed for a trusted confidant or gentle self-acknowledgment.
+5. "wantsPrivate": boolean (true if the user leaned toward holding this privately).`;
+
+      const historyText = sessionState.history
+        .map((h, i) => {
+          const timing = h.responseTimeSec != null ? ` (${h.responseTimeSec.toFixed(1)}s, ${h.confidence})` : '';
+          return `Step ${i + 1} [${h.axisName}]: Chose ${h.choice}${h.chosenText ? ` ("${h.chosenText}")` : ''}${timing}`;
+        })
+        .join('\n');
+
+      const userPrompt = `User prompt: ${sessionState.surfaceProfile.raw || '(None)'}
+Detected valence: ${sessionState.detectedValence}
+Detected push-pull tensions: ${sessionState.detectedTensions.join(', ') || 'None'}
+Transcript:
+${historyText}
+
+Synthesize the layered reveal.`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          layeredEmotion: { type: 'STRING' },
+          coreRecognition: { type: 'STRING' },
+          reflection: { type: 'STRING' },
+          sharingScript: { type: 'STRING' },
+          wantsPrivate: { type: 'BOOLEAN' }
+        },
+        required: ['layeredEmotion', 'coreRecognition', 'reflection', 'sharingScript', 'wantsPrivate']
+      };
+
+      const data = await callGeminiJSON(systemPrompt, userPrompt, schema);
+      if (data && data.layeredEmotion && data.coreRecognition && data.reflection && data.sharingScript) {
+        return data;
+      }
+      return getLocalFallbackSynthesis(sessionState);
+    }
+
+    // =========================================================================
+    // 6. VIEW NAVIGATION (Clean display: none on inactive views)
+    // =========================================================================
+    const VIEWS = {
+      home: document.getElementById('view-home'),
+      inquiry: document.getElementById('view-inquiry'),
+      arrival: document.getElementById('view-arrival'),
+      log: document.getElementById('view-log'),
+      settings: document.getElementById('view-settings')
+    };
+
+    let currentView = 'home';
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function switchView(targetName) {
+      if (currentView === targetName || isTransitioning) return;
+      isTransitioning = true;
+      try {
+        const fromEl = VIEWS[currentView];
+        const toEl = VIEWS[targetName];
+
+        fromEl.classList.remove('active');
+        await sleep(650);
+        fromEl.classList.add('hidden');
+
+        toEl.classList.remove('hidden');
+        void toEl.offsetWidth;
+        toEl.classList.add('active');
+        currentView = targetName;
+      } finally {
+        isTransitioning = false;
+      }
+    }
+
+    // =========================================================================
+    // 7. SETTINGS & THEME UI
+    // =========================================================================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', settings.theme);
+      document.querySelectorAll('.setting-theme-btn').forEach(btn => {
+        const isSelected = btn.dataset.themeChoice === settings.theme;
+        btn.style.borderColor = isSelected ? 'var(--accent-sage)' : 'var(--border-subtle)';
+        btn.style.backgroundColor = isSelected ? 'var(--accent-sage-soft)' : 'var(--bg-card)';
+      });
+    }
+
+    function renderSettingsUI() {
+      document.querySelectorAll('.setting-depth-btn').forEach(btn => {
+        const isSelected = btn.dataset.depth === settings.depth;
+        btn.style.borderColor = isSelected ? 'var(--accent-sage)' : 'var(--border-subtle)';
+        btn.style.backgroundColor = isSelected ? 'var(--accent-sage-soft)' : 'var(--bg-card)';
+      });
+
+      const toggleBtn = document.getElementById('toggle-sharing-script');
+      const knob = document.getElementById('toggle-sharing-knob');
+      toggleBtn.setAttribute('aria-checked', String(settings.includeScript));
+      toggleBtn.style.backgroundColor = settings.includeScript ? 'var(--accent-sage)' : 'var(--border-subtle)';
+      knob.style.transform = settings.includeScript ? 'translateX(20px)' : 'translateX(0px)';
+
+      const hesBtn = document.getElementById('toggle-hesitation');
+      const hesKnob = document.getElementById('toggle-hesitation-knob');
+      const paceContainer = document.getElementById('reading-pace-container');
+      hesBtn.setAttribute('aria-checked', String(settings.hesitationSensing));
+      hesBtn.style.backgroundColor = settings.hesitationSensing ? 'var(--accent-sage)' : 'var(--border-subtle)';
+      hesKnob.style.transform = settings.hesitationSensing ? 'translateX(20px)' : 'translateX(0px)';
+
+      if (settings.hesitationSensing) {
+        paceContainer.classList.remove('hidden');
+      } else {
+        paceContainer.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.setting-pace-btn').forEach(btn => {
+        const isSelected = btn.dataset.pace === settings.readingPace;
+        btn.style.borderColor = isSelected ? 'var(--accent-sage)' : 'var(--border-subtle)';
+        btn.style.backgroundColor = isSelected ? 'var(--accent-sage-soft)' : 'var(--bg-card)';
+      });
+
+      applyTheme();
+    }
+
+    function updateLogBadge() {
+      const badge = document.getElementById('log-count-badge');
+      badge.textContent = logs.length > 0 ? `(${logs.length})` : '';
+    }
+
+    // =========================================================================
+    // 8. INQUIRY FLOW CONTROLLER
+    // =========================================================================
+    function renderAxisDots() {
+      const container = document.getElementById('axis-dots');
+      container.innerHTML = '';
+      session.axes.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'w-1.5 h-1.5 rounded-full transition-all duration-700';
+        if (idx < session.axisIndex) {
+          dot.style.backgroundColor = 'var(--accent-sage)';
+          dot.style.opacity = '0.85';
+        } else if (idx === session.axisIndex) {
+          dot.style.backgroundColor = 'var(--accent-sage)';
+          dot.style.opacity = '0.55';
+          dot.style.transform = 'scale(1.35)';
+        } else {
+          dot.style.backgroundColor = 'var(--text-muted)';
+          dot.style.opacity = '0.25';
+        }
+        container.appendChild(dot);
+      });
+    }
+
+    function classifyResponseTiming(elapsedSec) {
+      if (!settings.hesitationSensing || elapsedSec == null) {
+        return 'clear';
+      }
+      const threshold = settings.readingPace === 'unhurried' ? 11.0 : 7.5;
+      return elapsedSec > threshold ? 'hesitant' : 'clear';
+    }
+
+    function recordTension(tag) {
+      if (tag && !session.detectedTensions.includes(tag)) {
+        session.detectedTensions.push(tag);
+      }
+    }
+
+    async function startInquiry(rawPrompt = '') {
+      const surfaceProfile = analyzeSurfacePrompt(rawPrompt);
+
+      session = {
+        surfaceProfile,
+        detectedValence: surfaceProfile.valence,
+        axes: getAxesForDepth(settings.depth),
+        axisIndex: 0,
+        consecutiveSame: 0,
+        pendingExploratory: false,
+        detectedTensions: [],
+        stepStartTime: null,
+        currentPair: null,
+        isBusy: false,
+        history: [],
+        result: null
+      };
+
+      const captionEl = document.getElementById('inquiry-prompt-caption');
+      if (surfaceProfile.hasPrompt) {
+        captionEl.textContent = `Holding: ${surfaceProfile.raw}`;
+        captionEl.classList.remove('hidden');
+      } else {
+        captionEl.textContent = '';
+        captionEl.classList.add('hidden');
+      }
+
+      renderAxisDots();
+      await switchView('inquiry');
+      await loadNextStep();
+    }
+
+    async function loadNextStep() {
+      if (!session) return;
+      session.isBusy = true;
+
+      const stage = document.getElementById('inquiry-stage');
+      const loading = document.getElementById('inquiry-loading');
+      const loadingText = document.getElementById('inquiry-loading-text');
+
+      stage.classList.add('fading-out');
+      await sleep(420);
+      stage.classList.add('hidden');
+
+      if (session.consecutiveSame === 1) {
+        loadingText.textContent = 'Widening the lens...';
+      } else if (session.consecutiveSame === 2) {
+        loadingText.textContent = 'Holding both sides...';
+      } else if (session.pendingExploratory) {
+        loadingText.textContent = 'Stepping sideways...';
+      } else {
+        loadingText.textContent = 'Listening...';
+      }
+
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+
+      const pair = await generateNextPair(session);
+      if (!session) return;
+
+      session.currentPair = pair;
+      document.getElementById('text-option-a').textContent = pair.optionA;
+      document.getElementById('text-option-b').textContent = pair.optionB;
+
+      loading.classList.add('hidden');
+      loading.classList.remove('flex');
+      stage.classList.remove('hidden');
+      void stage.offsetWidth;
+      stage.classList.remove('fading-out');
+
+      session.isBusy = false;
+
+      // Silently start timing right after the 650ms fade-in completes
+      const pairRef = pair;
+      session.stepStartTime = null;
+      setTimeout(() => {
+        if (session && session.currentPair === pairRef) {
+          session.stepStartTime = performance.now();
+        }
+      }, 650);
+    }
+
+    async function handleChoice(choice) {
+      if (!session || !session.currentPair || session.isBusy) return;
+      session.isBusy = true;
+
+      const axis = session.axes[session.axisIndex];
+      const chosenText =
+        choice === 'A'
+          ? session.currentPair.optionA
+          : choice === 'B'
+          ? session.currentPair.optionB
+          : null;
+
+      let responseTimeSec = null;
+      let confidence = 'clear';
+      if (choice === 'A' || choice === 'B') {
+        responseTimeSec =
+          session.stepStartTime != null
+            ? Math.max(0.1, (performance.now() - session.stepStartTime) / 1000)
+            : 0.5;
+        confidence = classifyResponseTiming(responseTimeSec);
+      }
+
+      session.history.push({
+        axisId: axis.id,
+        axisName: axis.name,
+        optionA: session.currentPair.optionA,
+        optionB: session.currentPair.optionB,
+        choice,
+        chosenText,
+        responseTimeSec,
+        confidence
+      });
+
+      // Update valence if blank prompt opening
+      if (axis.id === 'opening' && session.detectedValence === 'unknown') {
+        if (choice === 'A') session.detectedValence = 'positive';
+        else if (choice === 'B') session.detectedValence = 'negative';
+        else if (choice === 'Same' && session.consecutiveSame >= 1) session.detectedValence = 'mixed';
+      }
+
+      let advanceAxis = false;
+      session.pendingExploratory = false;
+
+      if (choice === 'Same') {
+        session.consecutiveSame += 1;
+        if (session.consecutiveSame === 2) {
+          // 2nd Same: log active push-pull tension, show blended option
+          recordTension(axis.tensionTag);
+        } else if (session.consecutiveSame >= 3) {
+          // 3rd Same: confirm layered tension & move to next axis
+          recordTension(axis.tensionTag);
+          advanceAxis = true;
+        }
+      } else {
+        if (confidence === 'hesitant') {
+          // Slow/hesitant tap: record tension & pivot next axis to a broader exploratory angle
+          recordTension(axis.tensionTag);
+          session.pendingExploratory = true;
+        }
+        session.consecutiveSame = 0;
+        advanceAxis = true;
+      }
+
+      if (advanceAxis) {
+        session.axisIndex += 1;
+        session.consecutiveSame = 0;
+        renderAxisDots();
+
+        if (session.axisIndex >= session.axes.length) {
+          await finishInquiry();
+          return;
+        }
+      }
+
+      await loadNextStep();
+    }
+
+    async function finishInquiry() {
+      const stage = document.getElementById('inquiry-stage');
+      const loading = document.getElementById('inquiry-loading');
+      const loadingText = document.getElementById('inquiry-loading-text');
+
+      stage.classList.add('fading-out');
+      await sleep(420);
+      stage.classList.add('hidden');
+
+      loadingText.textContent = 'Bringing it into focus...';
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+
+      const synthesis = await synthesizeFinalResult(session);
+      if (!session) return;
+
+      session.result = synthesis;
+
+      document.getElementById('arrival-emotion').textContent = synthesis.layeredEmotion;
+      document.getElementById('arrival-recognition').textContent = synthesis.coreRecognition;
+      document.getElementById('arrival-reflection').textContent = synthesis.reflection;
+      document.getElementById('arrival-script').textContent = synthesis.sharingScript;
+      document.getElementById('script-card-label').textContent = synthesis.wantsPrivate
+        ? 'A quiet note to yourself'
+        : 'Words to share';
+
+      // Render detected tensions inside "Sit deeper with this"
+      const tensionsWrap = document.getElementById('arrival-tensions-wrap');
+      const tensionsEl = document.getElementById('arrival-tensions');
+      tensionsEl.innerHTML = '';
+      if (session.detectedTensions.length > 0) {
+        tensionsWrap.classList.remove('hidden');
+        session.detectedTensions.forEach(tag => {
+          const pill = document.createElement('span');
+          pill.className = 'text-xs font-light px-3 py-1 rounded-full';
+          pill.style.backgroundColor = 'var(--accent-sage-soft)';
+          pill.style.color = 'var(--text-secondary)';
+          pill.textContent = tag;
+          tensionsEl.appendChild(pill);
+        });
+      } else {
+        tensionsWrap.classList.add('hidden');
+      }
+
+      resetArrivalUI();
+
+      loading.classList.add('hidden');
+      loading.classList.remove('flex');
+      await switchView('arrival');
+    }
+
+    function resetArrivalUI() {
+      const arrivalContent = document.getElementById('arrival-content');
+      const arrivalActions = document.getElementById('arrival-actions');
+      const exhaleGuide = document.getElementById('exhale-guide');
+      const exhaleRing = document.getElementById('exhale-ring');
+
+      arrivalContent.style.opacity = '1';
+      arrivalActions.style.opacity = '1';
+      arrivalActions.classList.remove('hidden');
+
+      exhaleGuide.classList.add('hidden');
+      exhaleGuide.classList.remove('flex');
+      exhaleGuide.style.opacity = '0';
+      exhaleRing.className = 'exhale-ring';
+
+      setAccordionState('reflection', false);
+      setAccordionState('script', false);
+
+      const scriptCard = document.getElementById('sharing-script-card');
+      if (settings.includeScript) {
+        scriptCard.classList.remove('hidden');
+      } else {
+        scriptCard.classList.add('hidden');
+      }
+    }
+
+    function setAccordionState(key, isOpen) {
+      const panel = document.getElementById(`panel-${key}`);
+      const icon = document.getElementById(`icon-${key}`);
+      if (isOpen) {
+        panel.classList.add('open');
+        icon.style.transform = 'rotate(45deg)';
+      } else {
+        panel.classList.remove('open');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // =========================================================================
+    // 9. GUIDED SINGLE BREATH EXIT (4s Inhale -> 1s Hold -> 5s Exhale)
+    // =========================================================================
+    async function beginExhaleTransition() {
+      if (!session || !session.result) return;
+
+      const entry = {
+        id: Date.now().toString(),
+        timestamp: new Date().toISOString(),
+        layeredEmotion: session.result.layeredEmotion,
+        coreRecognition: session.result.coreRecognition,
+        reflection: session.result.reflection,
+        prompt: session.surfaceProfile.raw || '',
+        tensions: [...session.detectedTensions],
+        sharingScript: settings.includeScript ? session.result.sharingScript : ''
+      };
+      logs.unshift(entry);
+      saveLogs();
+      updateLogBadge();
+
+      const arrivalContent = document.getElementById('arrival-content');
+      const arrivalActions = document.getElementById('arrival-actions');
+      const exhaleGuide = document.getElementById('exhale-guide');
+      const exhaleRing = document.getElementById('exhale-ring');
+      const exhalePrompt = document.getElementById('exhale-prompt');
+
+      arrivalActions.style.opacity = '0';
+      await sleep(600);
+      arrivalActions.classList.add('hidden');
+
+      exhaleGuide.classList.remove('hidden');
+      exhaleGuide.classList.add('flex');
+      void exhaleGuide.offsetWidth;
+      exhaleGuide.style.opacity = '1';
+
+      // Smoothly scroll so the breathing visual is centered and fully visible
+      requestAnimationFrame(() => {
+        exhaleGuide.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      await sleep(350);
+
+      // 1. Breathe in (4s)
+      exhalePrompt.textContent = 'Breathe in...';
+      exhaleRing.classList.add('inhale');
+      await sleep(4000);
+
+      // 2. Hold gently (1s)
+      exhalePrompt.textContent = 'Hold gently...';
+      exhaleRing.classList.remove('inhale');
+      exhaleRing.classList.add('hold');
+      await sleep(1000);
+
+      // 3. Exhale (5s) — emotion & reflection dissolve completely
+      exhalePrompt.textContent = 'Exhale...';
+      exhaleRing.classList.remove('hold');
+      exhaleRing.classList.add('exhale');
+      arrivalContent.style.opacity = '0';
+      await sleep(5000);
+
+      exhaleGuide.style.opacity = '0';
+      await sleep(600);
+      session = null;
+      document.getElementById('quick-start-input').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      await switchView('home');
+    }
+
+    // =========================================================================
+    // 10. PAST INQUIRIES LOG VIEW
+    // =========================================================================
+    function renderLogView() {
+      const listEl = document.getElementById('log-list');
+      const emptyEl = document.getElementById('log-empty');
+      const clearInitBtn = document.getElementById('btn-clear-all-init');
+      const clearConfirmBox = document.getElementById('clear-all-confirm');
+
+      clearConfirmBox.classList.add('hidden');
+      listEl.innerHTML = '';
+
+      if (logs.length === 0) {
+        emptyEl.classList.remove('hidden');
+        clearInitBtn.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      clearInitBtn.classList.remove('hidden');
+
+      logs.forEach(entry => {
+        const dateStr = new Date(entry.timestamp).toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+
+        const tensionsHTML =
+          entry.tensions && entry.tensions.length > 0
+            ? `<div class="flex flex-wrap gap-1.5 pt-1">${entry.tensions
+                .map(
+                  t =>
+                    `<span class="text-[11px] font-light px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-sage-soft); color: var(--text-secondary);">${escapeHTML(
+                      t
+                    )}</span>`
+                )
+                .join('')}</div>`
+            : '';
+
+        const card = document.createElement('div');
+        card.className = 'lens-card rounded-2xl overflow-hidden transition-all duration-500';
+        card.innerHTML = `
+          <button type="button" class="log-expand-btn w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+            <div class="pr-3">
+              <div class="font-serif-lens text-2xl font-normal leading-snug">${escapeHTML(entry.layeredEmotion)}</div>
+              <div class="text-xs font-light mt-1 opacity-60">${escapeHTML(dateStr)}${
+          entry.prompt ? ` · “${escapeHTML(entry.prompt)}”` : ''
+        }</div>
+            </div>
+            <span class="log-plus text-lg font-light opacity-40 transition-transform duration-500 shrink-0">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <div class="px-5 pb-5 pt-3 border-t space-y-3.5" style="border-color: var(--border-subtle);">
+                <p class="text-sm sm:text-base font-light leading-relaxed">${escapeHTML(entry.reflection)}</p>
+                ${tensionsHTML}
+                ${
+                  entry.sharingScript
+                    ? `<p class="font-serif-lens text-base italic opacity-80 pl-3 border-l" style="border-color: var(--accent-sage);">${escapeHTML(
+                        entry.sharingScript
+                      )}</p>`
+                    : ''
+                }
+                <div class="flex justify-end pt-1">
+                  <button type="button" class="log-delete-btn text-xs font-light opacity-45 hover:opacity-90 px-3 py-1 rounded-full transition-opacity cursor-pointer">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const expandBtn = card.querySelector('.log-expand-btn');
+        const panel = card.querySelector('.accordion-content');
+        const plus = card.querySelector('.log-plus');
+        const deleteBtn = card.querySelector('.log-delete-btn');
+
+        expandBtn.addEventListener('click', () => {
+          const isOpen = panel.classList.toggle('open');
+          plus.style.transform = isOpen ? 'rotate(45deg)' : 'rotate(0deg)';
+        });
+
+        deleteBtn.addEventListener('click', () => {
+          card.style.opacity = '0';
+          setTimeout(() => {
+            logs = logs.filter(item => item.id !== entry.id);
+            saveLogs();
+            updateLogBadge();
+            renderLogView();
+          }, 400);
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    // =========================================================================
+    // 11. CLIPBOARD HELPER (iFrame-safe)
+    // =========================================================================
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch {}
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & INIT
+    // =========================================================================
+    function init() {
+      renderSettingsUI();
+      updateLogBadge();
+
+      const quickInput = document.getElementById('quick-start-input');
+
+      document.getElementById('btn-begin').addEventListener('click', () => {
+        startInquiry(quickInput.value);
+      });
+
+      quickInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startInquiry(quickInput.value);
+        }
+      });
+
+      document.getElementById('btn-open-log').addEventListener('click', () => {
+        renderLogView();
+        switchView('log');
+      });
+
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        renderSettingsUI();
+        switchView('settings');
+      });
+
+      document.getElementById('btn-log-back').addEventListener('click', () => switchView('home'));
+      document.getElementById('btn-settings-back').addEventListener('click', () => switchView('home'));
+      document.getElementById('btn-inquiry-exit').addEventListener('click', () => {
+        session = null;
+        switchView('home');
+      });
+
+      // Clear-all log confirmation
+      document.getElementById('btn-clear-all-init').addEventListener('click', () => {
+        document.getElementById('clear-all-confirm').classList.remove('hidden');
+      });
+      document.getElementById('btn-clear-cancel').addEventListener('click', () => {
+        document.getElementById('clear-all-confirm').classList.add('hidden');
+      });
+      document.getElementById('btn-clear-confirm').addEventListener('click', () => {
+        logs = [];
+        saveLogs();
+        updateLogBadge();
+        renderLogView();
+      });
+
+      // Settings controls
+      document.querySelectorAll('.setting-depth-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.depth = btn.dataset.depth;
+          saveSettings();
+          renderSettingsUI();
+        });
+      });
+
+      document.getElementById('toggle-sharing-script').addEventListener('click', () => {
+        settings.includeScript = !settings.includeScript;
+        saveSettings();
+        renderSettingsUI();
+      });
+
+      document.getElementById('toggle-hesitation').addEventListener('click', () => {
+        settings.hesitationSensing = !settings.hesitationSensing;
+        saveSettings();
+        renderSettingsUI();
+      });
+
+      document.querySelectorAll('.setting-pace-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.readingPace = btn.dataset.pace;
+          saveSettings();
+          renderSettingsUI();
+        });
+      });
+
+      document.querySelectorAll('.setting-theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.theme = btn.dataset.themeChoice;
+          saveSettings();
+          renderSettingsUI();
+        });
+      });
+
+      // Inquiry A / B / Same
+      document.getElementById('btn-option-a').addEventListener('click', () => handleChoice('A'));
+      document.getElementById('btn-option-b').addEventListener('click', () => handleChoice('B'));
+      document.getElementById('btn-option-same').addEventListener('click', () => handleChoice('Same'));
+
+      // Arrival accordions
+      document.getElementById('btn-toggle-reflection').addEventListener('click', () => {
+        const panel = document.getElementById('panel-reflection');
+        setAccordionState('reflection', !panel.classList.contains('open'));
+      });
+
+      document.getElementById('btn-toggle-script').addEventListener('click', () => {
+        const panel = document.getElementById('panel-script');
+        setAccordionState('script', !panel.classList.contains('open'));
+      });
+
+      // Copy script
+      document.getElementById('btn-copy-script').addEventListener('click', () => {
+        const text = document.getElementById('arrival-script').textContent;
+        copyTextToClipboard(text);
+        const btn = document.getElementById('btn-copy-script');
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 2000);
+      });
+
+      // Guided Breath Exit
+      document.getElementById('btn-receive-release').addEventListener('click', beginExhaleTransition);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
